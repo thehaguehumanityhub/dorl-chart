@@ -9,7 +9,8 @@
 #dorl-st .st-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 8px;padding:0;list-style:none}
 #dorl-st .st-stats li{background:var(--st-soft);border-radius:999px;padding:6px 14px;font-size:14px}
 #dorl-st .st-stats b{font-weight:900}
-#dorl-st .st-chart{position:relative;width:100%;aspect-ratio:1280/910;margin:8px 0 0}
+#dorl-st .st-chart{position:relative;width:100%;aspect-ratio:1120/930;margin:8px 0 0}
+@media (min-width:1000px){#dorl-st:not(.compact) .st-chart{width:min(1240px,calc(100vw - 48px));left:50%;transform:translateX(-50%)}}
 #dorl-st svg.st-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:inherit}
 #dorl-st .st-org text{font-size:9.4px;fill:var(--st-ink);transition:opacity .2s}
 #dorl-st .st-org .hit{fill:transparent}
@@ -27,7 +28,7 @@
 #dorl-st.sel .st-sector.dim{opacity:.35}
 #dorl-st.compact .st-org text,#dorl-st.compact .st-sector .lbl{display:none}
 #dorl-st.compact .st-org .dot{display:inline}
-#dorl-st .st-centre{position:absolute;left:50%;top:50%;width:calc(100% * 330 / 1280);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4%;pointer-events:none}
+#dorl-st .st-centre{position:absolute;left:50%;top:50%;width:calc(100% * 330 / 1120);aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:4%;pointer-events:none}
 #dorl-st .st-centre .big{font-size:clamp(28px,4.4vw,52px);font-weight:900;line-height:1}
 #dorl-st .st-centre .sub{font-size:clamp(11px,1.3vw,15px);margin-top:4px}
 #dorl-st .st-centre .hint{font-size:clamp(10px,1.05vw,13px);color:var(--st-muted);margin-top:8px}
@@ -44,7 +45,7 @@
 <p class="st-intro">Explore the Hub members working on democracy and the rule of law, mapped by area of work. Select a sub-theme to see who is active in it, then visit their profile to connect.</p>
 <ul class="st-stats" aria-label="Summary"></ul>
 <div class="st-chart">
-<svg class="st-ring" viewBox="-640 -455 1280 910" role="img" aria-label="Radial chart of member organisations by sub-theme. The same information is listed below the chart."></svg>
+<svg class="st-ring" viewBox="-560 -465 1120 930" role="img" aria-label="Radial chart of member organisations by sub-theme. The same information is listed below the chart."></svg>
 <div class="st-centre" aria-live="polite"></div>
 </div>
 
@@ -145,14 +146,14 @@ function arc(r,a0,a1){var p=pt(r,a0),q=pt(r,a1);return 'M'+p[0].toFixed(1)+' '+p
 
 var svg=root.querySelector('svg.st-ring'),html='',a=GAP*slot/2;
 themes.forEach(function(t){
-  var a0=a,a1=a+t.orgs.length*slot,mid=(a0+a1)/2,ip=pt(RI,mid),lp=pt(RL+12,mid),s=Math.sin(mid*Math.PI/180),c=-Math.cos(mid*Math.PI/180);
-  var anchor=s>0.3?'start':(s<-0.3?'end':'middle'),dy=c<-0.6?'0.9em':(c>0.6?'-0.2em':'0.35em');
+  var a0=a,a1=a+t.orgs.length*slot,mid=(a0+a1)/2,ip=pt(RI,mid),lp=pt(RL+8,mid),s=Math.sin(mid*Math.PI/180),c=-Math.cos(mid*Math.PI/180);
+  var anchor=s>0.3?'start':(s<-0.3?'end':'middle'),nl=t.lab.length,dy0=c<-0.6?0.9:(c>0.6?-0.2-(nl-1)*1.1:0.35-(nl-1)*0.55);
   html+='<g class="st-sector" data-t="'+t.no+'" style="--c:'+t.c+'" tabindex="0" role="button" aria-label="'+esc(t.name)+', '+t.orgs.length+' organisations. Select to show them below.">'+
     '<path class="bg" d="'+wedge(R0-6,R1,a0,a1)+'" fill="'+t.c+'" fill-opacity=".07"/>'+
     '<path d="'+arc(RB,a0,a1)+'" fill="none" stroke="'+t.c+'" stroke-width="9" stroke-linecap="butt"/>'+
     '<circle class="badge" cx="'+ip[0].toFixed(1)+'" cy="'+ip[1].toFixed(1)+'" r="21" fill="'+t.c+'"/>'+
     '<g transform="translate('+(ip[0]-12).toFixed(1)+' '+(ip[1]-12).toFixed(1)+')" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" pointer-events="none">'+ICONS[t.i]+'</g>'+
-    '<text class="lbl" x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" text-anchor="'+anchor+'" dy="'+dy+'">'+esc(t.short)+'</text></g>';
+    '<text class="lbl" x="'+lp[0].toFixed(1)+'" y="'+lp[1].toFixed(1)+'" text-anchor="'+anchor+'">'+t.lab.map(function(l,j){return '<tspan x="'+lp[0].toFixed(1)+'" dy="'+(j?1.1:dy0).toFixed(2)+'em">'+esc(l)+'</tspan>';}).join('')+'</text></g>';
   t.orgs.forEach(function(o,k){
     var m=a0+(k+.5)*slot,left=m>180,rot=(m-90).toFixed(2),d=pt(R0+70,m);
     var lab='<text transform="rotate('+rot+') translate('+R0+' 0)'+(left?' rotate(180)':'')+'" text-anchor="'+(left?'end':'start')+'" dy="0.34em">'+esc(o.r)+'</text>';
@@ -236,7 +237,7 @@ function select(n){
 root.addEventListener('error',function(e){var im=e.target;if(im.tagName==='IMG'&&im.getAttribute('data-ini')!=null){var s=document.createElement('span');s.className='ini';s.setAttribute('aria-hidden','true');s.textContent=im.getAttribute('data-ini');im.replaceWith(s);}},true);
 
 /* compact mode on narrow screens */
-function fit(){var c=root.clientWidth<640;if(c!==root.classList.contains('compact')||!svg.getAttribute('data-vb')){root.classList.toggle('compact',c);svg.setAttribute('viewBox',c?'-425 -425 850 850':'-640 -455 1280 910');svg.setAttribute('data-vb','1');}}
+function fit(){var c=root.clientWidth<640;if(c!==root.classList.contains('compact')||!svg.getAttribute('data-vb')){root.classList.toggle('compact',c);svg.setAttribute('viewBox',c?'-425 -425 850 850':'-560 -465 1120 930');svg.setAttribute('data-vb','1');}}
 if(window.ResizeObserver){var dorlRO=new ResizeObserver(fit);dorlRO.observe(root);}else{window.addEventListener('resize',fit);}
 fit();select(0);
 })();

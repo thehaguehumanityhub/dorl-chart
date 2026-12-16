@@ -57,7 +57,10 @@ for name, p, x, slug in members:
         orgs.append({"n": name, "r": ring_label(name, name), "u": "", "l": "", "t": themes})
 
 orgs.sort(key=lambda o: re.sub(r"^the\s+", "", o["n"].lower()))
-themes = [{"no": n, "name": f, "short": s, "c": c, "i": i} for n, f, s, c, i in THEMES]
+# ring labels: two lines where the short name is long, to keep the chart compact
+LINES = {2: ["Democratic", "Governance"], 5: ["Civic", "Participation"], 6: ["Migration", "& Peace"],
+         7: ["Research", "& Policy"], 8: ["Civil Society", "Networks"], 10: ["Environment &", "Sustainability"]}
+themes = [{"no": n, "name": f, "short": s, "lab": LINES.get(n, [s]), "c": c, "i": i} for n, f, s, c, i in THEMES]
 
 data = json.dumps({"themes": themes, "orgs": orgs}, ensure_ascii=False, separators=(",", ":"))
 data = data.replace("</", "<\\/")
