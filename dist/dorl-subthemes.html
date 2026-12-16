@@ -10,7 +10,7 @@
 #dorl-st .st-stats li{background:var(--st-soft);border-radius:999px;padding:6px 14px;font-size:14px}
 #dorl-st .st-stats b{font-weight:900}
 #dorl-st .st-chart{position:relative;width:100%;aspect-ratio:1120/930;margin:8px 0 0}
-@media (min-width:1000px){#dorl-st:not(.compact) .st-chart{width:min(1240px,calc(100vw - 48px));left:50%;transform:translateX(-50%)}}
+@media (min-width:1000px){#dorl-st:not(.compact) .st-chart{width:min(1240px,calc(100vw - 48px),calc((100vh - 40px) * 1120 / 930));left:50%;transform:translateX(-50%)}}
 #dorl-st svg.st-ring{position:absolute;inset:0;width:100%;height:100%;overflow:visible;font-family:inherit}
 #dorl-st .st-org text{font-size:9.4px;fill:var(--st-ink);transition:opacity .2s}
 #dorl-st .st-org .hit{fill:transparent}
@@ -147,7 +147,7 @@ function arc(r,a0,a1){var p=pt(r,a0),q=pt(r,a1);return 'M'+p[0].toFixed(1)+' '+p
 var svg=root.querySelector('svg.st-ring'),html='',a=GAP*slot/2;
 themes.forEach(function(t){
   var a0=a,a1=a+t.orgs.length*slot,mid=(a0+a1)/2,ip=pt(RI,mid),lp=pt(RL+8,mid),s=Math.sin(mid*Math.PI/180),c=-Math.cos(mid*Math.PI/180);
-  var anchor=s>0.3?'start':(s<-0.3?'end':'middle'),nl=t.lab.length,dy0=c<-0.6?0.9:(c>0.6?-0.2-(nl-1)*1.1:0.35-(nl-1)*0.55);
+  var anchor=s>0.3?'start':(s<-0.3?'end':'middle'),nl=t.lab.length,dy0=c<-0.6?-0.25-(nl-1)*1.1:(c>0.6?0.95:0.35-(nl-1)*0.55);
   html+='<g class="st-sector" data-t="'+t.no+'" style="--c:'+t.c+'" tabindex="0" role="button" aria-label="'+esc(t.name)+', '+t.orgs.length+' organisations. Select to show them below.">'+
     '<path class="bg" d="'+wedge(R0-6,R1,a0,a1)+'" fill="'+t.c+'" fill-opacity=".07"/>'+
     '<path d="'+arc(RB,a0,a1)+'" fill="none" stroke="'+t.c+'" stroke-width="9" stroke-linecap="butt"/>'+
