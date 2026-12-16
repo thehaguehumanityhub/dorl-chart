@@ -1,0 +1,20 @@
+<!-- Shortcoder snippet "dorl-subthemes". Place on a page with [sc name="dorl-subthemes"]
+     Replace COMMIT_SHA with the commit hash after each update (do not use @main: jsDelivr caches it). -->
+<div id="dorl-subthemes-mount"></div>
+<script>
+(function(){
+  var mount = document.getElementById('dorl-subthemes-mount');
+  if (!mount) return;
+  fetch('https://cdn.jsdelivr.net/gh/thehaguehumanityhub/dorl-chart@COMMIT_SHA/dist/dorl-subthemes.html')
+    .then(function(r){ if (!r.ok) throw new Error(r.status); return r.text(); })
+    .then(function(html){
+      mount.innerHTML = html;
+      mount.querySelectorAll('script').forEach(function(s){
+        var n = document.createElement('script');
+        n.textContent = s.textContent;
+        s.replaceWith(n);
+      });
+    })
+    .catch(function(){ mount.innerHTML = '<p>The member chart could not be loaded. Please browse the <a href="https://www.humanityhub.org/community/">member directory</a>.</p>'; });
+})();
+</script>
